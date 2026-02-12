@@ -121,6 +121,5 @@ func getTokenFromHeader(c *gin.Context) (string, error) {
 	if len(authHeader) <= len(BEARER_SCHEMA) {
 		return "", errors.New("authorization header is invalid")
 	}
-
 	return authHeader[len(BEARER_SCHEMA):], nil
 }

@@ -48,26 +48,28 @@ var ErrEmployeeNotFound = errors.New("employee not found")
 var ErrMasterScheduleNotFound = errors.New("master schedule not found")
 
 func (handler *scheduleHandler) CreateSchedule(c *gin.Context) (*dto.ScheduleInfo, error) {
-	calendarId := c.Param("calendarId")
+	// calendarId := c.Param("calendarId")
 
 	var body dto.ScheduleInfoRequest
 	if err := c.ShouldBindJSON(&body); err != nil {
 		return nil, pkg.NewErrorWithStatusCode(http.StatusBadRequest, err)
 	}
 
-	if len(body.MasterScheduleId) != 0 && !handler.scheduleService.IsExist(body.MasterScheduleId) {
-		return nil, pkg.NewErrorWithStatusCode(http.StatusBadRequest, ErrMasterScheduleNotFound)
-	}
+	return nil, nil
 
-	employeeIds := make([]string, len(body.Employees))
-	for i := range employeeIds {
-		employeeIds[i] = body.Employees[i].Id
-	}
-	if !handler.employeeService.EmployeesIsExistCalendar(calendarId, employeeIds) {
-		return nil, pkg.NewErrorWithStatusCode(http.StatusBadRequest, ErrEmployeeNotFound)
-	}
+	// if len(body.MasterScheduleId) != 0 && !handler.scheduleService.IsExist(body.MasterScheduleId) {
+	// 	return nil, pkg.NewErrorWithStatusCode(http.StatusBadRequest, ErrMasterScheduleNotFound)
+	// }
 
-	return handler.scheduleService.CreateSchedule(calendarId, &body)
+	// employeeIds := make([]string, len(body.Employees))
+	// for i := range employeeIds {
+	// 	employeeIds[i] = body.Employees[i].Id
+	// }
+	// if !handler.employeeService.EmployeesIsExistCalendar(calendarId, employeeIds) {
+	// 	return nil, pkg.NewErrorWithStatusCode(http.StatusBadRequest, ErrEmployeeNotFound)
+	// }
+
+	// return handler.scheduleService.CreateSchedule(calendarId, &body)
 
 	// start transaction and start generate tasks to calendar view
 }

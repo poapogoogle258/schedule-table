@@ -31,6 +31,7 @@ type TaskRequest struct {
 }
 
 type TaskInfo struct {
-	Id uuid.UUID `json:"id"`
+	Id         uuid.UUID `json:"id"`
+	CalendarId uuid.UUID `json:"calendarId"`
 	TaskRequest
 }

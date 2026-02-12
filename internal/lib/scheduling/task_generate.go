@@ -1,4 +1,4 @@
-package lib
+package scheduling
 
 import (
 	"errors"
@@ -85,6 +85,7 @@ func CreateRecurrenceTasks(schedule *dao.Schedule, start time.Time, end time.Tim
 				ScheduleId:   schedule.Id,
 				CalendarId:   schedule.CalendarId,
 				RecurrenceId: recurrenceId,
+				Number:       int8(i),
 				Status:       constant.TaskGenerated,
 				Priority:     schedule.Priority,
 				Start:        tasksStart,

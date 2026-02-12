@@ -3,10 +3,10 @@ package dto
 type EmployeeInfoRequest struct {
 	Name        string `json:"name" binding:"required"`
 	NickName    string `json:"nickname" binding:"required"`
-	Description string `json:"description" binding:"required"`
+	Description string `json:"description"`
 	Position    string `json:"position" binding:"required"`
 	Email       string `json:"email" binding:"required,email"`
-	Telephone   string `json:"telephone" binding:"required"`
+	Telephone   string `json:"telephone" binding:"required,telephone"`
 	ImageURL    string `json:"imageURL" binding:"required"`
 }
 

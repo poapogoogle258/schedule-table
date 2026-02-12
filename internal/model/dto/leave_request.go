@@ -10,7 +10,7 @@ import (
 type LeaveRequest struct {
 	Employee    EmployeeInfo `json:"employee" binding:"required"`
 	TypeLeave   string       `json:"type" binding:"required"`
-	Description string       `json:"description" binding:"required"`
+	Description string       `json:"description"`
 	DateOnly    string       `json:"date" binding:"required" time_format:"2006-01-02"`
 	Tzid        string       `json:"tzid" binding:"required"`
 }

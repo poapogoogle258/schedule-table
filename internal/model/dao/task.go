@@ -19,6 +19,7 @@ type Task struct {
 	End                time.Time           `gorm:"column:end" json:"end"`
 	RestTime           time.Time           `gorm:"column:restTime" json:"restTime"`
 	Priority           int8                `gorm:"column:priority" json:"priority"`
+	Number             int8                `gorm:"column:number" json:"number"`
 	Status             constant.TaskStatus `gorm:"column:status" json:"status"`
 	Refreshed          time.Time           `gorm:"column:refreshed" json:"refreshed"`
 	Person             *Employee           `gorm:"foreignKey:employee_id" json:"person"`

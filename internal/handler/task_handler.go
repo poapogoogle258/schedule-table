@@ -6,6 +6,7 @@ import (
 	"schedule_table/internal/model/dto"
 	"schedule_table/internal/pkg"
 	"schedule_table/internal/service"
+	"schedule_table/util"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -49,6 +50,9 @@ func (t *taskHandler) GetTasksOfCalendarId(c *gin.Context) ([]*dto.TaskInfo, err
 	if err := c.ShouldBindQuery(&query); err != nil {
 		return nil, pkg.NewErrorWithStatusCode(http.StatusBadRequest, err)
 	}
+
+	query.Start = util.SetOnlyTimeFormat(query.Start, "00:00:00")
+	query.End = util.SetOnlyTimeFormat(query.End, "23:59:59")
 
 	if err := t.RefreshTasksOfCalendarId(calendarId, query.Start, query.End); err != nil {
 		return nil, err

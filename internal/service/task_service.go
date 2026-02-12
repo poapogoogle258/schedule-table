@@ -1,13 +1,13 @@
 package service
 
 import (
-	"schedule_table/internal/lib"
+	"fmt"
+	"schedule_table/internal/lib/scheduling"
 	"schedule_table/internal/model/dao"
 	"schedule_table/internal/model/dto"
 	"schedule_table/internal/pkg/logger"
 	"schedule_table/internal/repository"
 	"schedule_table/util"
-	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -44,58 +44,55 @@ func (s *taskService) GetTasksOfCalendars(calendarId string, start time.Time, en
 
 }
 
-func (s *taskService) RefreshTasksOfCalendar(calendar *dao.Calendar, start time.Time, end time.Time) error {
-
-	mapEmployee := make(map[uuid.UUID]*lib.Employee)
-	for _, employee := range calendar.Employees {
-		mapEmployee[employee.Id] = lib.NewEmployee(employee)
+func NewMapEmployee(employees []*dao.Employee) map[uuid.UUID]scheduling.Employee {
+	mapEmployee := make(map[uuid.UUID]scheduling.Employee)
+	for i := range employees {
+		mapEmployee[employees[i].Id] = scheduling.NewEmployee(employees[i])
 	}
 
+	return mapEmployee
+}
+
+func (s *taskService) RefreshTasksOfCalendar(calendar *dao.Calendar, start time.Time, end time.Time) error {
+
+	mapEmployee := NewMapEmployee(calendar.Employees)
 	// load leave_day to employees
 	for _, leave := range calendar.Leaves {
 		if leave.Status == dao.Accept {
 			if _, ok := mapEmployee[leave.EmployeeId]; ok {
-				leaveTask := util.Must(lib.FactoryWork(leave, lib.Leave))
-				mapEmployee[leave.EmployeeId].TimeLine.AddWork(leaveTask)
+				mapEmployee[leave.EmployeeId].AddLeave(leave)
 			}
 		}
 	}
 
 	// init scheduleManage queue
-	scheduleManage := make(map[uuid.UUID]lib.ScheduleManageQueue)
-	masterSchedule := make(map[uuid.UUID][]uuid.UUID)
+	schedulingMaster := make(map[uuid.UUID]scheduling.Scheduling)
 	mapSchedule := make(map[uuid.UUID]*dao.Schedule)
 	for _, schedule := range calendar.Schedules {
 		mapSchedule[schedule.Id] = schedule
-		masterScheduleId := schedule.MasterScheduleId
-		if _, ok := masterSchedule[masterScheduleId]; !ok {
-			masterSchedule[masterScheduleId] = []uuid.UUID{masterScheduleId}
-		} else {
-			masterSchedule[masterScheduleId] = append(masterSchedule[masterScheduleId], schedule.Id)
+		if schedule.MasterScheduleId == schedule.Id { // is MasterSchedule
+			orderQueue := OrderQueueEmployee(mapEmployee, schedule.EmployeeQueue)
+			schedulingMaster[schedule.Id] = scheduling.NewScheduling(schedule.Id, orderQueue)
 		}
 	}
 
-	for id := range masterSchedule {
-		orderQueueEmployee := OrderQueueEmployee(mapEmployee, mapSchedule[id].EmployeeQueue)
-		scheduleManage[id] = lib.NewScheduleManageQueue(mapSchedule[id], masterSchedule[id], orderQueueEmployee)
-	}
-
 	// init generate task from schedule config
+	fmt.Printf("calendar_id = %s AND extra = false AND start BETWEEN %s AND %s", calendar.Id.String(), start, end)
 	tasksCreated := util.Must(s.taskRepo.FindMany("calendar_id = ? AND extra = false AND start BETWEEN ? AND ?", calendar.Id.String(), start, end))
 
 	tasks := make([]*dao.Task, 0)
 	for _, schedule := range calendar.Schedules {
-		tasksGenerate := lib.CreateRecurrenceTasks(schedule, start, end)
+		tasksGenerate := scheduling.CreateRecurrenceTasks(schedule, start, end)
 		tasks = append(tasks, tasksGenerate...)
 	}
 
 	// init task before commit employee to task
 	OverrideTasks(tasks, tasksCreated)
-	slices.SortFunc(tasks, SortTasksWithPriorityAndStartTime)
+	scheduling.OrderTasks(tasks)
 
 	for i := range tasks {
 		scheduleMasterId := mapSchedule[tasks[i].ScheduleId].MasterScheduleId
-		scheduleManage[scheduleMasterId].Commit(tasks[i])
+		schedulingMaster[scheduleMasterId].Commit(mapSchedule[tasks[i].ScheduleId], tasks[i])
 	}
 
 	// Refresh Tasks
@@ -154,24 +151,8 @@ func NewTaskService(taskRepo repository.TaskRepository, transaction repository.T
 	}
 }
 
-func SortTasksWithPriorityAndStartTime(a, b *dao.Task) int {
-	if a.Priority > b.Priority {
-		return -1
-	} else if a.Priority < b.Priority {
-		return 1
-	} else {
-		if a.Start.Before(b.Start) {
-			return -1
-		} else if a.Start.After(b.Start) {
-			return 1
-		} else {
-			return 0
-		}
-	}
-}
-
-func OrderQueueEmployee(mapEmployee map[uuid.UUID]*lib.Employee, queue []*dao.EmployeeQueue) []*lib.Employee {
-	result := make([]*lib.Employee, len(queue))
+func OrderQueueEmployee(mapEmployee map[uuid.UUID]scheduling.Employee, queue []*dao.EmployeeQueue) []scheduling.Employee {
+	result := make([]scheduling.Employee, len(queue))
 	for i := range queue {
 		if _, ok := mapEmployee[queue[i].EmployeeId]; !ok {
 			logger.Warn("orderQueueEmployee: employee not found")
