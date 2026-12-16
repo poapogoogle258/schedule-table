@@ -23,7 +23,7 @@ type Schedule struct {
 	Name               string     `json:"name" binding:"required"`
 	Description        string     `json:"description" binding:"omitempty"`
 	ImageURL           string     `json:"imageURL" binding:"required,url"`
-	Color              string     `json:"color" binding:"required,hexcolor"`
+	Color              string     `json:"color" binding:"omitempty,hexcolor"`
 	Priority           int8       `json:"priority" binding:"required,min=1,max=99"`
 	Start              time.Time  `json:"start" binding:"required" time_format:"2006-01-02"`
 	End                *time.Time `json:"end" binding:"omitempty" time_format:"2006-01-02"`
@@ -35,6 +35,9 @@ type Schedule struct {
 	UseNumberPeople    int8       `json:"use_number_people" binding:"required,gte=1"`
 	UseMinNumberPeople int8       `json:"use_min_number_people" binding:"omitempty,gte=0"`
 }
+
+// DefaultScheduleColor is used when a schedule is created without a color.
+const DefaultScheduleColor = "#000000"
 
 // schedule dto -> dao
 

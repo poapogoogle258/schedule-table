@@ -52,6 +52,9 @@ func (s *scheduleService) CreateSchedule(calendarId string, data *dto.ScheduleIn
 	copier.Copy(&insert, data)
 
 	insert.Id = uuid.New()
+	if insert.Color == "" {
+		insert.Color = dto.DefaultScheduleColor
+	}
 	insert.CalendarId = uuid.MustParse(calendarId)
 	if len(data.MasterScheduleId) == 0 {
 		insert.MasterScheduleId = insert.Id
@@ -86,7 +89,15 @@ func (s *scheduleService) CreateSchedule(calendarId string, data *dto.ScheduleIn
 func (s *scheduleService) UpdateSchedule(scheduleId string, data *dto.ScheduleInfoRequest) (*dto.ScheduleInfo, error) {
 
 	schedule := util.Must(s.scheduleRepo.FindOne("id = ?", scheduleId))
+	currentColor := schedule.Color
 	copier.Copy(&schedule, data)
+	if data.Color == "" {
+		// color not sent: keep the stored one (or default if none)
+		schedule.Color = currentColor
+		if schedule.Color == "" {
+			schedule.Color = dto.DefaultScheduleColor
+		}
+	}
 
 	if err := s.scheduleRepo.Save(schedule); err != nil {
 		return nil, err
