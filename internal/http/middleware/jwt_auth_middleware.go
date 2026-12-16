@@ -33,8 +33,8 @@ func (auth *AuthorizeJWTMiddleware) Authorize() gin.HandlerFunc {
 		}
 		tokenString := authHeader[len(BEARER_SCHEMA):]
 
-		if token, err := auth.JwtService.ValidateToken(tokenString); !token.Valid {
-			c.JSON(http.StatusUnauthorized, pkg.BuildWithoutResponse(http.StatusUnauthorized, err.Error()))
+		if token, err := auth.JwtService.ValidateToken(tokenString); err != nil || token == nil || !token.Valid {
+			c.JSON(http.StatusUnauthorized, pkg.BuildWithoutResponse(http.StatusUnauthorized, "invalid token"))
 			c.Abort()
 
 			return

@@ -1,5 +1,5 @@
 # Build stage
-FROM golang:1.22.5-alpine3.19 AS builder
+FROM golang:1.26-alpine AS builder
 
 # Install required dependencies
 RUN apk add --no-cache gcc musl-dev
@@ -20,7 +20,7 @@ COPY . .
 RUN CGO_ENABLED=1 GOOS=linux go build -a -installsuffix cgo -o main .
 
 # Final stage
-FROM alpine:3.19
+FROM alpine:3.22
 
 # Install required runtime dependencies
 RUN apk add --no-cache ca-certificates tzdata

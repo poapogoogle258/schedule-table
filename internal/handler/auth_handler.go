@@ -78,7 +78,7 @@ func (auth *authHandler) Login(c *gin.Context) (*dto.LoginResponse, error) {
 		Email:       user.Email,
 		ImageURL:    user.ImageURL,
 		AccessToken: token,
-		ExpiresAt:   decode.Claims.(*service.AuthCustomClaims).ExpiresAt,
+		ExpiresAt:   decode.Claims.(*service.AuthCustomClaims).ExpiresAt.Unix(),
 	}
 
 	return &resp, nil

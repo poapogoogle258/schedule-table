@@ -5,7 +5,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 // jwt service
@@ -18,7 +18,7 @@ type AuthCustomClaims struct {
 	UserId string `json:"user_id"`
 	Email  string `json:"email"`
 	Name   string `json:"name"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims
 }
 
 type JwtServicesImpl struct {
@@ -39,10 +39,10 @@ func (service *JwtServicesImpl) GenerateToken(userId, name, email string) string
 		userId,
 		email,
 		name,
-		jwt.StandardClaims{
-			ExpiresAt: time.Now().Add(time.Hour * 48).Unix(),
+		jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 48)),
 			Issuer:    service.issure,
-			IssuedAt:  time.Now().Unix(),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
@@ -62,7 +62,7 @@ func (service *JwtServicesImpl) ValidateToken(encodedToken string) (*jwt.Token, 
 		}
 
 		return []byte(service.secretKey), nil
-	})
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 
 }
 
