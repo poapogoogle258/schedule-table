@@ -10,3 +10,5 @@ database  : postgresql16
 ![screenshot](doc/Screenshot%20from%202025-02-04%2019-49-46.png)
 ![screenshot](doc/Screenshot%20from%202025-02-04%2019-49-37.png)
 ![screenshot](doc/Screenshot%20from%202025-02-04%2019-49-30.png)
+
+*** design demo application
